@@ -1,0 +1,16 @@
+[package]
+name = "geosjoin-cli"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+geosjoin-core = {path="../geosjoin-core"}
+
+[[bin]]
+name = "geosjoin"
+path = "src/main.rs"
+
+[[bin]]
+name = "kernel"
+path = "src/kernel.rs"

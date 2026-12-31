@@ -1,0 +1,14 @@
+[package]
+name = "geosjoin-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+geo = {version="0.34", default-features=false}
+rayon = "1"
+flatgeobuf = {version="7.2",default-features=false}
+shapefile = {version="0.9",features=["geo-types"]}
+parquet = {version="57",default-features=false,features=["snap","flate2-rust_backened"]}
+serde_json = "1"
+geozero = {version="0.15",default-features=false,features=["with-geo","with-wkb"]}

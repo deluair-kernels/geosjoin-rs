@@ -1,0 +1,84 @@
+{
+  "host": {
+    "cpu": "Apple M5 Max",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "logical_cpus": 18,
+    "rayon_threads": 18,
+    "rust": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+    "python": "3.12.14",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1"
+  },
+  "grid_points": 1036800,
+  "countries": 177,
+  "warmups": 1,
+  "samples_ns": {
+    "rust_serial": [
+      20993750,
+      21444500,
+      21469417,
+      21667125,
+      21634583,
+      21165584,
+      20503458
+    ],
+    "rust": [
+      2076250,
+      1948958,
+      2039583,
+      2073750,
+      1951833,
+      2159375,
+      1900833
+    ],
+    "c": [
+      22183000,
+      22884000,
+      21957000,
+      22226000,
+      22420000,
+      22058000,
+      22121000
+    ],
+    "scipy": [
+      161023041,
+      163253833,
+      163636375,
+      155502833,
+      153800458,
+      154964583,
+      155808875
+    ]
+  },
+  "median_ns": {
+    "rust_serial": 21444500,
+    "rust": 2039583,
+    "c": 22183000,
+    "scipy": 155808875
+  },
+  "speedup": {
+    "rust_serial": 10.514,
+    "c": 10.876,
+    "scipy": 76.393
+  },
+  "checksums": {
+    "rust_serial": {
+      "matches": 343929,
+      "weighted_sum": 9434761125577
+    },
+    "rust": {
+      "matches": 343929,
+      "weighted_sum": 9434761125577
+    },
+    "c": {
+      "matches": 343929,
+      "weighted_sum": 9434761125577
+    },
+    "scipy": {
+      "matches": 343929,
+      "weighted_sum": 9434761125577
+    }
+  },
+  "pairs_sha256": "e7041b4dff3ed1aa1b4dc03a84970ab00c2731a05b2848a8a745e4a4df3d7a5f"
+}

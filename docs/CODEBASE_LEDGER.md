@@ -14,6 +14,8 @@
 
 ## Verified 2026-12-31
 
+- After the first push, [Dependabot alert 1](https://github.com/deluair/geosjoin-rs/security/dependabot/1) identified Thrift 0.23.0 through Parquet 57.3.3. [GHSA-jx7g-767m-86hp](https://github.com/advisories/GHSA-jx7g-767m-86hp) covers versions before 0.24.0. Parquet 60.3.0 removes the Thrift crate. Both `Cargo.lock` and `cargo tree --locked` confirm its absence. The engine retains the Rust flate2 backend and Snappy.
+
 - Replaced the generated point grid with the complete NOAA station snapshot. The [manifest](../data/MANIFEST.md) records extraction, field order, hashes and the FDIC snapshot mismatch. Missing coordinates account for 95 of 4,267 bank rows. All staged certificate, date and state triples were present in the FDIC financials response. Its 17 additional rows are outside the staged cohort.
 - Fixed input and ID handling. The CLI uses `scan_points` for both distance roles and containment. Dense `read` rejects missing geometries. CSV and gzip streams reuse a record buffer. JSON is materialized. Parquet projects only the primary geometry and skips null records in callback scans. WKB rejects invalid top-level byte order and trailing data.
 - The first join of at least 16,384 points attempts to prepare a 1,024² map of u32 owners. Edge envelopes are marked inclusively. A single witness classifies each connected untouched row segment. Ambiguous cells, exhausted preparation budget and unsuitable coordinate scales fall back to the packed tree. The map persists with the polygon index.

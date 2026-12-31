@@ -9,7 +9,7 @@ geo = {version="0.34", default-features=false}
 rayon = "1"
 flatgeobuf = {version="7.2",default-features=false}
 shapefile = {version="0.9",features=["geo-types"]}
-parquet = {version="57",default-features=false,features=["snap","flate2-rust_backened"]}
+parquet = {version="60",default-features=false,features=["snap","flate2-rust_backend"]}
 serde_json = {version="1",features=["float_roundtrip"]}
 geozero = {version="0.15",default-features=false,features=["with-geo","with-wkb"]}
 csv = "1.4"

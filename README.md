@@ -40,12 +40,12 @@ Apple M5 Max, 18 logical CPUs, 2026-12-31. Each engine joined the full station f
 
 | Engine | Workers | Median ms | Time / parallel Rust | Time / serial Rust | Pair mismatches | Absolute checksum error |
 |---|---:|---:|---:|---:|---:|---:|
-| Rust | 18 | 0.444459 | 1.000× | 0.199× | 0 | 0 |
-| Clang C | 18 | 0.551000 | 1.240× | 0.247× | 0 | 0 |
-| Rust | 1 | 2.233542 | 5.025× | 1.000× | 0 | 0 |
-| Clang C | 1 | 6.222000 | 13.999× | 2.786× | 0 | 0 |
-| Python, Shapely / GEOS STRtree | 1 | 11.794709 | 26.537× | 5.281× | 0 | 0 |
-| Python, SciPy cKDTree / NumPy | 1 | 56.697375 | 127.565× | 25.385× | 0 | 0 |
+| Rust | 18 | 0.463916 | 1.000× | 0.211× | 0 | 0 |
+| Clang C | 18 | 0.552000 | 1.190× | 0.251× | 0 | 0 |
+| Rust | 1 | 2.196750 | 4.735× | 1.000× | 0 | 0 |
+| Clang C | 1 | 6.273000 | 13.522× | 2.856× | 0 | 0 |
+| Python, Shapely / GEOS STRtree | 1 | 11.926791 | 25.709× | 5.429× | 0 | 0 |
+| Python, SciPy cKDTree / NumPy | 1 | 56.578625 | 121.959× | 25.756× | 0 | 0 |
 
 The checksum is Σ(point ID + 1)(polygon ID + 1) over all pairs. Each run returned 129,005 pairs and checksum 123,206,592,811. The verifier also compares the final sorted arrays byte for byte. [The receipt](benchmarks/results.json) includes every timing, compiler flags, versions and SHA-256 hashes. Rscript was unavailable on this host.
 

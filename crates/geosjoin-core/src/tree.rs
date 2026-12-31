@@ -33,7 +33,10 @@ fn hilbert(mut x: u32, mut y: u32) -> u32 {
     key
 }
 #[repr(align(64))]
-struct Block<const D: usize>([Bounds<D>; FAN]);
+struct Block<const D: usize> {
+    lo: [[f64; FAN]; D],
+    hi: [[f64; FAN]; D],
+}
 struct Level<const D: usize> {
     blocks: Vec<Block<D>>,
     len: usize,
@@ -71,8 +74,16 @@ impl<const D: usize> Tree<D> {
             let mut blocks = Vec::with_capacity(current.len().div_ceil(FAN));
             let mut parents = Vec::with_capacity(blocks.capacity());
             for chunk in current.chunks(FAN) {
-                let mut block = Block([chunk[0]; FAN]);
-                block.0[..chunk.len()].copy_from_slice(chunk);
+                let mut block = Block {
+                    lo: [[0.; FAN]; D],
+                    hi: [[0.; FAN]; D],
+                };
+                for (k, b) in chunk.iter().enumerate() {
+                    for axis in 0..D {
+                        block.lo[axis][k] = b.lo[axis];
+                        block.hi[axis][k] = b.hi[axis];
+                    }
+                }
                 blocks.push(block);
                 parents.push(chunk.iter().fold(chunk[0], Bounds::union));
             }
@@ -95,11 +106,12 @@ impl<const D: usize> Tree<D> {
     fn descend(&self, l: usize, node: usize, window: &Bounds<D>, emit: &mut impl FnMut(usize)) {
         let level = &self.levels[l];
         let start = node * FAN;
-        for (offset, b) in level.blocks[node].0[..FAN.min(level.len - start)]
-            .iter()
-            .enumerate()
-        {
-            if b.overlaps(window) {
+        let block = &level.blocks[node];
+        for offset in 0..FAN.min(level.len - start) {
+            if (0..D).all(|axis| {
+                block.lo[axis][offset] <= window.hi[axis]
+                    && block.hi[axis][offset] >= window.lo[axis]
+            }) {
                 let child = start + offset;
                 if l == 0 {
                     emit(self.ids[child])
@@ -133,11 +145,14 @@ impl<const D: usize> Tree<D> {
         let start = node * FAN;
         let count = FAN.min(level.len - start);
         let mut order = [(0., 0); FAN];
-        for (offset, b) in level.blocks[node].0[..count].iter().enumerate() {
+        let block = &level.blocks[node];
+        for (offset, slot) in order[..count].iter_mut().enumerate() {
             let chord2 = (0..D)
-                .map(|i| (point[i] - point[i].clamp(b.lo[i], b.hi[i])).powi(2))
+                .map(|i| {
+                    (point[i] - point[i].clamp(block.lo[i][offset], block.hi[i][offset])).powi(2)
+                })
                 .sum::<f64>();
-            order[offset] = (chord2, start + offset);
+            *slot = (chord2, start + offset);
         }
         order[..count].sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
         for &(d, child) in &order[..count] {

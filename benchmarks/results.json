@@ -1,4 +1,5 @@
 {
+  "measured_utc": "2026-12-31T07:10:09+00:00",
   "host": {
     "cpu": "Apple M5 Max",
     "platform": "macOS-27.3.1-arm64-arm-64bit",
@@ -8,77 +9,222 @@
     "clang": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
     "python": "3.12.14",
     "numpy": "2.6.0",
-    "scipy": "1.18.1"
+    "scipy": "1.18.1",
+    "shapely": "2.2.0",
+    "geos": "3.14.1",
+    "pyarrow": "27.0.0",
+    "pyshp": "3.2.1",
+    "pyproj": "3.8.0",
+    "proj": "9.8.1",
+    "rscript": null,
+    "clang_flags": "-std=c11 -Wall -Wextra -Werror -O3 -mcpu=native -pthread",
+    "rustflags": "-C target-cpu=native"
   },
-  "grid_points": 1036800,
+  "input_sha256": {
+    "data/stations.csv.gz": "0bae9f0da994ffe2ce90993b58e5ae82615b0af5d4f8c831154a4e2f9e508bb7",
+    "data/banks.csv": "966c2a4df554842cf72f8798588be6687810cd2f4887a8c43148df7acc987f14",
+    "benchmarks/countries.shp": "08e341606e8391e458c3f08deb312de664b56bfae376064c5aa0aee6681a5f55"
+  },
   "countries": 177,
-  "warmups": 1,
-  "samples_ns": {
-    "rust_serial": [
-      20993750,
-      21444500,
-      21469417,
-      21667125,
-      21634583,
-      21165584,
-      20503458
-    ],
-    "rust": [
-      2076250,
-      1948958,
-      2039583,
-      2073750,
-      1951833,
-      2159375,
-      1900833
-    ],
-    "c": [
-      22183000,
-      22884000,
-      21957000,
-      22226000,
-      22420000,
-      22058000,
-      22121000
-    ],
-    "scipy": [
-      161023041,
-      163253833,
-      163636375,
-      155502833,
-      153800458,
-      154964583,
-      155808875
-    ]
-  },
-  "median_ns": {
-    "rust_serial": 21444500,
-    "rust": 2039583,
-    "c": 22183000,
-    "scipy": 155808875
-  },
-  "speedup": {
-    "rust_serial": 10.514,
-    "c": 10.876,
-    "scipy": 76.393
-  },
-  "checksums": {
-    "rust_serial": {
-      "matches": 343929,
-      "weighted_sum": 9434761125577
+  "empirical": {
+    "data/stations.csv.gz": {
+      "records": 133041,
+      "located": 133041,
+      "missing": 0,
+      "pip": {
+        "pairs": 129005,
+        "distinct_rows": 129005,
+        "polygon_features": 168
+      },
+      "covers": {
+        "pairs": 129012,
+        "distinct_rows": 129009,
+        "polygon_features": 168
+      }
     },
-    "rust": {
-      "matches": 343929,
-      "weighted_sum": 9434761125577
-    },
-    "c": {
-      "matches": 343929,
-      "weighted_sum": 9434761125577
-    },
-    "scipy": {
-      "matches": 343929,
-      "weighted_sum": 9434761125577
+    "data/banks.csv": {
+      "records": 4267,
+      "located": 4172,
+      "missing": 95,
+      "pip": {
+        "pairs": 4148,
+        "distinct_rows": 4148,
+        "polygon_features": 3
+      },
+      "covers": {
+        "pairs": 4148,
+        "distinct_rows": 4148,
+        "polygon_features": 3
+      }
     }
   },
-  "pairs_sha256": "e7041b4dff3ed1aa1b4dc03a84970ab00c2731a05b2848a8a745e4a4df3d7a5f"
+  "geodesic": {
+    "knn": {
+      "argument": 1,
+      "pairs": 4172,
+      "distinct_queries": 4172,
+      "median_metres": 1270.2414610819528,
+      "pair_mismatches": 0,
+      "max_absolute_error_metres": 2.5349891075165942e-09,
+      "max_relative_error": 4.070558881291511e-11
+    },
+    "dwithin": {
+      "argument": 1000,
+      "pairs": 2437,
+      "distinct_queries": 1688,
+      "median_metres": 636.7829298582685,
+      "pair_mismatches": 0,
+      "max_absolute_error_metres": 2.5349891075165942e-09,
+      "max_relative_error": 4.070558881291511e-11
+    }
+  },
+  "identity_overlay_rows": 177,
+  "undirected_links": {
+    "rook": 313,
+    "queen": 314
+  },
+  "workload": "data/stations.csv.gz",
+  "operation": "strict point in polygon",
+  "warmups": 1,
+  "runs": 9,
+  "engines": {
+    "rust": {
+      "threads": 18,
+      "warmup_ns": 3593292,
+      "samples_ns": [
+        394166,
+        470500,
+        523333,
+        497792,
+        444459,
+        565959,
+        382708,
+        410125,
+        398791
+      ],
+      "median_ms": 0.444459,
+      "pairs": 129005,
+      "weighted_sum": 123206592811,
+      "abs_checksum_error": 0,
+      "pair_mismatches": 0,
+      "sha256": "4fca3ed199d9e08273cc3b9f63fff158669d3b6002a2f7674e0fa347ef508564",
+      "time_over_rust": 1.0,
+      "time_over_rust_serial": 0.198992900066352
+    },
+    "clang": {
+      "threads": 18,
+      "warmup_ns": 911000,
+      "samples_ns": [
+        818000,
+        557000,
+        551000,
+        564000,
+        540000,
+        532000,
+        531000,
+        571000,
+        523000
+      ],
+      "median_ms": 0.551,
+      "pairs": 129005,
+      "weighted_sum": 123206592811,
+      "abs_checksum_error": 0,
+      "pair_mismatches": 0,
+      "sha256": "4fca3ed199d9e08273cc3b9f63fff158669d3b6002a2f7674e0fa347ef508564",
+      "time_over_rust": 1.239709399517166,
+      "time_over_rust_serial": 0.24669336864943667
+    },
+    "rust_serial": {
+      "threads": 1,
+      "warmup_ns": 4830500,
+      "samples_ns": [
+        2412958,
+        2211333,
+        2211709,
+        2123334,
+        2209166,
+        2299500,
+        2295208,
+        2312083,
+        2233542
+      ],
+      "median_ms": 2.233542,
+      "pairs": 129005,
+      "weighted_sum": 123206592811,
+      "abs_checksum_error": 0,
+      "pair_mismatches": 0,
+      "sha256": "4fca3ed199d9e08273cc3b9f63fff158669d3b6002a2f7674e0fa347ef508564",
+      "time_over_rust": 5.025304921263828,
+      "time_over_rust_serial": 1.0
+    },
+    "clang_serial": {
+      "threads": 1,
+      "warmup_ns": 6164000,
+      "samples_ns": [
+        6254000,
+        6191000,
+        6353000,
+        6194000,
+        6279000,
+        6222000,
+        6332000,
+        6216000,
+        6213000
+      ],
+      "median_ms": 6.222,
+      "pairs": 129005,
+      "weighted_sum": 123206592811,
+      "abs_checksum_error": 0,
+      "pair_mismatches": 0,
+      "sha256": "4fca3ed199d9e08273cc3b9f63fff158669d3b6002a2f7674e0fa347ef508564",
+      "time_over_rust": 13.999041531389848,
+      "time_over_rust_serial": 2.7857098724805716
+    },
+    "geos": {
+      "threads": 1,
+      "warmup_ns": 13870958,
+      "samples_ns": [
+        12373792,
+        12224250,
+        12039000,
+        11755667,
+        11909375,
+        11724375,
+        11684084,
+        11794709,
+        11646375
+      ],
+      "median_ms": 11.794709,
+      "pairs": 129005,
+      "weighted_sum": 123206592811,
+      "abs_checksum_error": 0,
+      "pair_mismatches": 0,
+      "sha256": "4fca3ed199d9e08273cc3b9f63fff158669d3b6002a2f7674e0fa347ef508564",
+      "time_over_rust": 26.537226155843396,
+      "time_over_rust_serial": 5.2807195924679275
+    },
+    "scipy": {
+      "threads": 1,
+      "warmup_ns": 58182833,
+      "samples_ns": [
+        56738042,
+        56721125,
+        57139625,
+        56646042,
+        56493041,
+        56452792,
+        56697375,
+        56852125,
+        56225083
+      ],
+      "median_ms": 56.697375,
+      "pairs": 129005,
+      "weighted_sum": 123206592811,
+      "abs_checksum_error": 0,
+      "pair_mismatches": 0,
+      "sha256": "4fca3ed199d9e08273cc3b9f63fff158669d3b6002a2f7674e0fa347ef508564",
+      "time_over_rust": 127.56491599900103,
+      "time_over_rust_serial": 25.384512581361804
+    }
+  }
 }

@@ -34,15 +34,20 @@ impl GeodesicIndex {
         Ok(Self { points, tree })
     }
     pub fn query(&self, p: Point, search: Search) -> Result<Vec<(usize, f64)>> {
+        self.probe(p, search.limits()?)
+    }
+    fn probe(&self, p: Point, (k, r): (usize, f64)) -> Result<Vec<(usize, f64)>> {
         let q = xyz(p)?;
-        let (k, r) = match search {
-            Search::Nearest(0) => return Ok(vec![]),
-            Search::Nearest(k) => (k, f64::INFINITY),
-            Search::Within(r) if r.is_finite() && r >= 0. => (usize::MAX, r),
-            _ => return Err("expected a finite nonnegative radius in metres".into()),
-        };
-        // For nonnegative distances, IEEE bits order the same way as distances.
-        let mut heap = BinaryHeap::<(u64, usize)>::new();
+        if k == 0 {
+            return Ok(vec![]);
+        }
+        // Nonnegative distance bits sort in the same order as their values.
+        let mut heap = BinaryHeap::<(u64, usize)>::with_capacity(if r.is_finite() {
+            0
+        } else {
+            k.min(self.points.len())
+        });
+        let mut within = Vec::new();
         self.tree.near(
             q,
             &mut heap,
@@ -59,7 +64,11 @@ impl GeodesicIndex {
             },
             |h, i| {
                 let d = Geodesic.distance(p, self.points[i]).abs();
-                if d <= r {
+                if r.is_finite() {
+                    if d <= r {
+                        within.push((i, d));
+                    }
+                } else {
                     let pair = (d.to_bits(), i);
                     if h.len() < k {
                         h.push(pair)
@@ -69,6 +78,10 @@ impl GeodesicIndex {
                 }
             },
         );
+        if r.is_finite() {
+            within.sort_unstable_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)));
+            return Ok(within);
+        }
         Ok(heap
             .into_sorted_vec()
             .into_iter()
@@ -76,6 +89,17 @@ impl GeodesicIndex {
             .collect())
     }
     pub fn join(&self, queries: &[Point], search: Search) -> Result<Vec<Vec<(usize, f64)>>> {
-        queries.par_iter().map(|&p| self.query(p, search)).collect()
+        let limits = search.limits()?;
+        queries.par_iter().map(|&p| self.probe(p, limits)).collect()
+    }
+}
+
+impl Search {
+    fn limits(self) -> Result<(usize, f64)> {
+        match self {
+            Self::Nearest(k) => Ok((k, f64::INFINITY)),
+            Self::Within(r) if r.is_finite() && r >= 0. => Ok((usize::MAX, r)),
+            _ => Err("expected a finite nonnegative radius in metres".into()),
+        }
     }
 }

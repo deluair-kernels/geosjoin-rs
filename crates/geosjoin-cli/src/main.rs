@@ -12,8 +12,15 @@ fn polygons(file: &str) -> Result<PolygonIndex> {
             .collect::<Result<_>>()?,
     )
 }
-fn points(file: &str) -> Result<Vec<Point>> {
-    io::read(file)?.into_iter().map(io::point).collect()
+fn points(file: &str) -> Result<(Vec<usize>, Vec<Point>)> {
+    let mut ids = Vec::new();
+    let mut points = Vec::new();
+    io::scan_points(file, None, |id, p| {
+        ids.push(id);
+        points.push(p);
+        Ok(())
+    })?;
+    Ok((ids, points))
 }
 const USAGE: &str = "usage: geosjoin {pip|covers|overlay} LEFT RIGHT | {knn|dwithin} LEFT RIGHT VALUE | {queen|rook} FILE | window FILE XMIN YMIN XMAX YMAX";
 fn main() -> Result<()> {
@@ -28,33 +35,25 @@ fn main() -> Result<()> {
                 Boundary::Include
             };
             writeln!(out, "point,polygon")?;
-            if left.to_ascii_lowercase().ends_with(".parquet")
-                || left.to_ascii_lowercase().ends_with(".geoparquet")
-            {
-                let mut ids = Vec::new();
-                let mut batch = Vec::new();
-                let mut flush = |ids: &mut Vec<usize>, batch: &mut Vec<Point>| -> Result<()> {
-                    for (i, j) in index.join(batch, boundary) {
-                        writeln!(out, "{},{j}", ids[i])?
-                    }
-                    ids.clear();
-                    batch.clear();
-                    Ok(())
-                };
-                io::scan_parquet(left, index.extent(), |id, g| {
-                    ids.push(id);
-                    batch.push(io::point(g)?);
-                    if batch.len() == 65536 {
-                        flush(&mut ids, &mut batch)?
-                    }
-                    Ok(())
-                })?;
-                flush(&mut ids, &mut batch)?;
-            } else {
-                for (i, j) in index.join(&points(left)?, boundary) {
-                    writeln!(out, "{i},{j}")?
+            let mut ids = Vec::new();
+            let mut batch = Vec::new();
+            let mut flush = |ids: &mut Vec<usize>, batch: &mut Vec<Point>| -> Result<()> {
+                for (i, j) in index.join(batch, boundary) {
+                    writeln!(out, "{},{j}", ids[i])?
                 }
-            }
+                ids.clear();
+                batch.clear();
+                Ok(())
+            };
+            io::scan_points(left, index.extent(), |id, g| {
+                ids.push(id);
+                batch.push(g);
+                if batch.len() == 65536 {
+                    flush(&mut ids, &mut batch)?
+                }
+                Ok(())
+            })?;
+            flush(&mut ids, &mut batch)?;
         }
         [op, left, right] if op == "overlay" => {
             let a = polygons(left)?;
@@ -78,11 +77,13 @@ fn main() -> Result<()> {
             } else {
                 Search::Within(value.parse()?)
             };
-            let index = GeodesicIndex::new(points(right)?)?;
+            let (targets, coords) = points(right)?;
+            let index = GeodesicIndex::new(coords)?;
+            let (ids, queries) = points(left)?;
             writeln!(out, "query,target,metres")?;
-            for (i, hits) in index.join(&points(left)?, search)?.into_iter().enumerate() {
+            for (i, hits) in index.join(&queries, search)?.into_iter().enumerate() {
                 for (j, d) in hits {
-                    writeln!(out, "{i},{j},{d}")?
+                    writeln!(out, "{},{},{d}", ids[i], targets[j])?
                 }
             }
         }

@@ -4,6 +4,7 @@ use geo::{
 };
 use rayon::prelude::*;
 use tree::{Bounds, Tree};
+mod cells;
 mod distance;
 mod tree;
 pub use distance::*;
@@ -96,6 +97,7 @@ pub struct PolygonIndex {
     boxes: Vec<Bounds<2>>,
     tree: Tree<2>,
     bands: Vec<Bands>,
+    cells: std::sync::OnceLock<Option<cells::Cells>>,
 }
 impl PolygonIndex {
     pub fn new(polygons: Vec<MultiPolygon>) -> Result<Self> {
@@ -128,6 +130,7 @@ impl PolygonIndex {
             boxes,
             tree,
             bands,
+            cells: Default::default(),
         })
     }
     pub fn extent(&self) -> Option<[f64; 4]> {
@@ -149,16 +152,33 @@ impl PolygonIndex {
         let Some([xmin, ymin, xmax, ymax]) = self.extent() else {
             return Vec::new();
         };
+        let cells = if points.len() >= 16384 {
+            self.cells
+                .get_or_init(|| cells::Cells::build(&self.polygons, &self.boxes, &self.bands))
+                .as_ref()
+        } else {
+            self.cells.get().and_then(Option::as_ref)
+        };
         let span = [(xmax - xmin) / 8., (ymax - ymin) / 8.];
+        const CHUNK: usize = 2048;
         points
-            .par_chunks(4096)
+            .par_chunks(CHUNK)
             .enumerate()
             .flat_map_iter(|(chunk, ps)| {
-                let mut out = Vec::new();
+                let mut out = Vec::with_capacity(ps.len());
+                if let Some(cells) = cells {
+                    for (i, &p) in ps.iter().enumerate() {
+                        let mut emit = |j| out.push((chunk * CHUNK + i, j));
+                        if !cells.lookup(p.0, &mut emit) {
+                            self.matches(p, boundary, emit);
+                        }
+                    }
+                    return out;
+                }
                 // Nearby observations can reuse a single tree traversal. Bound the
                 // candidate buffer and fall back to independent probes for dense tiles.
                 for (block, group) in ps.chunks(32).enumerate() {
-                    let base = chunk * 4096 + block * 32;
+                    let base = chunk * CHUNK + block * 32;
                     let xy = [group[0].x(), group[0].y()];
                     let mut tile = Bounds { lo: xy, hi: xy };
                     let mut local = true;
@@ -214,7 +234,17 @@ impl PolygonIndex {
                 let mut out = Vec::new();
                 let total = p.unsigned_area();
                 targets.tree.query(self.boxes[source], |target| {
-                    let geometry = p.intersection(&targets.polygons[target]);
+                    let a = self.boxes[source];
+                    let b = targets.boxes[target];
+                    if (0..2).any(|i| a.hi[i] <= b.lo[i] || b.hi[i] <= a.lo[i]) {
+                        return;
+                    }
+                    let other = &targets.polygons[target];
+                    let geometry = if p == other {
+                        p.clone()
+                    } else {
+                        p.intersection(other)
+                    };
                     let area = geometry.unsigned_area();
                     if area > 0. {
                         out.push(Intersection {
